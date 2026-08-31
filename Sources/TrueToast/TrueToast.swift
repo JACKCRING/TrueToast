@@ -63,7 +63,7 @@ public struct ToastData: Equatable {
 /// `ToastManager` 不做 actor 隔离，所有变更都在内部跳到主线程执行，
 /// 这样在项目中任何位置（按钮回调、手势、网络回调等）都能直接 `ToastManager.shared.show(...)`。
 public final class ToastManager: ObservableObject {
-    public static let shared = ToastManager()
+    @MainActor public static let shared = ToastManager()
 
     @Published public var currentToast: ToastData?
 
