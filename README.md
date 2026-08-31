@@ -56,6 +56,10 @@ targets: [
 | Platform | Minimum |
 | --- | --- |
 | iOS | 15.0+ |
+| macOS | 12.0+ |
+| tvOS | 15.0+ |
+| watchOS | 8.0+ |
+| visionOS | 1.0+ |
 
 ## Quick Start (zero-config)
 
@@ -207,11 +211,10 @@ A: Yes. `ToastManager` hops to the main thread internally; it is safe to call fr
 **Q: My toast doesn't show.**
 A: Make sure `.toast()` is attached to a view that is actually on screen (typically the root), and that you are calling `ToastManager.shared` — the same instance the modifier observes.
 
-**Q: Which iOS versions are supported?**
-A: iOS 15.0+. The package uses SwiftUI APIs introduced in iOS 15 (`foregroundStyle`, `overlay(alignment:)`).
+**Q: Which platforms are supported?**
+A: iOS 15+, macOS 12+, tvOS 15+, watchOS 8+, and visionOS 1+. The package uses SwiftUI APIs available on all these platforms (`foregroundStyle`, `overlay(alignment:)`).
 
-**Q: Is macOS supported?**
-A: Not currently — the package targets iOS only.
+> **Platform note:** The toast UI itself is cross-platform. On tvOS there is no touch — the toast is focusable via Siri Remote and dismissable with the select gesture. On watchOS the screen is small, so consider a shorter message. The `UIPasteboard.general` snippets in examples are iOS/iPadOS only; on macOS use `NSPasteboard`, and on watchOS/tvOS there's no general pasteboard API.
 
 **Q: Can I customize the toast's appearance?**
 A: For custom layouts, embed `ToastView(data:)` directly inside your own overlay.

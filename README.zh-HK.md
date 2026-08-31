@@ -56,6 +56,10 @@ targets: [
 | 平台 | 最低版本 |
 | --- | --- |
 | iOS | 15.0+ |
+| macOS | 12.0+ |
+| tvOS | 15.0+ |
+| watchOS | 8.0+ |
+| visionOS | 1.0+ |
 
 ## Quick Start (zero-config)
 
@@ -207,11 +211,10 @@ A：可以。`ToastManager` 內部會切回主執行緒，從任何情境呼叫�
 **Q：我的 Toast 沒出現。**
 A：請確認 `.toast()` 掛在實際顯示中的視圖（通常是根視圖），且呼叫的是 `ToastManager.shared` —— 也就是 modifier 觀察的同一個實例。
 
-**Q：支援哪些 iOS 版本？**
-A：iOS 15.0+。套件使用了 iOS 15 才有的 SwiftUI API（`foregroundStyle`、`overlay(alignment:)`）。
+**Q：支援哪些平台？**
+A：iOS 15+、macOS 12+、tvOS 15+、watchOS 8+、visionOS 1+。套件使用的 SwiftUI API 在上述平台皆可用（`foregroundStyle`、`overlay(alignment:)`）。
 
-**Q：支援 macOS 嗎？**
-A：目前不支援，套件僅針對 iOS。
+> **平台注意事項：** Toast 介面本身是跨平台的。tvOS 沒有觸控 —— Toast 可透過 Siri Remote 聚焦後以選取手勢關閉。watchOS 螢幕較小，建議訊息盡量簡短。範例中的 `UIPasteboard.general` 僅適用 iOS/iPadOS；macOS 請改用 `NSPasteboard`，watchOS/tvOS 則無通用剪貼簿 API。
 
 **Q：可以自訂 Toast 外觀嗎？**
 A：需要自訂版面時，可直接把 `ToastView(data:)` 嵌入你自己的 overlay。
