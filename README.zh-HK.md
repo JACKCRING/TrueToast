@@ -34,6 +34,8 @@ ToastManager.shared.show("已複製名稱", style: .success)   // 任意位置�
 
 ## Installation
 
+> **需求：** Swift 6.3+ 工具鏈（Xcode 16 或更新版本）。套件以 **Swift 6 語言模式**編譯，strict-concurrency 完全相容 —— 接入 Swift 6 App 不會出現 actor 隔離錯誤。`ToastManager.shared` 為 `Sendable` 安全，因此 `show(...)` 可在任意並發域（背景執行緒、`Task`、手勢）中呼叫。
+
 ### Swift Package Manager（Xcode 操作）
 
 1. 在 Xcode 打開你的專案 → **File → Add Package Dependencies…**
@@ -43,6 +45,7 @@ ToastManager.shared.show("已複製名稱", style: .success)   // 任意位置�
 ### Package.swift
 
 ```swift
+// 需求 Swift 6.3+ 工具鏈（Xcode 16+）；套件使用 Swift 6 語言模式。
 dependencies: [
     .package(url: "https://github.com/jackcring/TrueToast.git", from: "1.0.0"),
 ],

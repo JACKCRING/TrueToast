@@ -34,6 +34,8 @@ ToastManager.shared.show("已复制名称", style: .success)   // call anywhere
 
 ## Installation
 
+> **Requirements:** Swift 6.3+ toolchain (Xcode 16 or later). The package is built in the **Swift 6 language mode** and is strict-concurrency clean — it drops into Swift 6 apps with no actor-isolation errors. `ToastManager.shared` is `Sendable`-safe, so `show(...)` is callable from any concurrency domain (background threads, `Task`s, gestures).
+
 ### Swift Package Manager (Xcode UI)
 
 1. Open your project in Xcode → **File → Add Package Dependencies…**
@@ -43,6 +45,7 @@ ToastManager.shared.show("已复制名称", style: .success)   // call anywhere
 ### Package.swift
 
 ```swift
+// Requires a Swift 6.3+ toolchain (Xcode 16+); the package uses the Swift 6 language mode.
 dependencies: [
     .package(url: "https://github.com/jackcring/TrueToast.git", from: "1.0.0"),
 ],

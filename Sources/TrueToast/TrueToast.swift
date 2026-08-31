@@ -9,7 +9,7 @@ import SwiftUI
 
 // MARK: - Toast 类型
 
-public enum ToastStyle {
+public enum ToastStyle: Sendable {
     case success
     case error
     case info
@@ -41,7 +41,7 @@ public enum ToastStyle {
 
 // MARK: - Toast 数据
 
-public struct ToastData: Equatable {
+public struct ToastData: Equatable, Sendable {
     public let id = UUID()
     public let style: ToastStyle
     public let message: String
@@ -62,8 +62,10 @@ public struct ToastData: Equatable {
 
 /// `ToastManager` 不做 actor 隔离，所有变更都在内部跳到主线程执行，
 /// 这样在项目中任何位置（按钮回调、手势、网络回调等）都能直接 `ToastManager.shared.show(...)`。
-public final class ToastManager: ObservableObject {
-    @MainActor public static let shared = ToastManager()
+/// 标记为 `@unchecked Sendable`：类型本身非隔离、可在任意并发域拿到 `shared`，
+/// 而 `@Published`/内部状态的所有实际变更都经由 `runOnMain` 在主线程发生，故线程安全由实现保证。
+public final class ToastManager: ObservableObject, @unchecked Sendable {
+    public static let shared = ToastManager()
 
     @Published public var currentToast: ToastData?
 
@@ -118,8 +120,9 @@ public final class ToastManager: ObservableObject {
     }
 
     /// 保证闭包在主线程执行：已在主线程则同步执行，否则派发到主队列。
+    /// 闭包标记 `@Sendable`，使其可安全跨越并发域派发到主队列。
     @inline(__always)
-    private func runOnMain(_ block: @escaping () -> Void) {
+    private func runOnMain(_ block: @Sendable @escaping () -> Void) {
         if Thread.isMainThread {
             block()
         } else {
