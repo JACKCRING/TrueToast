@@ -76,6 +76,9 @@ public final class ToastManager: ObservableObject, @unchecked Sendable {
     private let switchDelay: Double = 0.28
 
     private var pendingSwitchWorkItem: DispatchWorkItem?
+    /// 自动消失定时器由 Manager 统一持有，只对创建它的那条 toast 生效，
+    /// 不依赖视图的 onAppear/onDisappear（旧 toast 退场动画结束时机晚于新 toast 出现，会误取消新定时器）
+    private var autoDismissWorkItem: DispatchWorkItem?
 
     private init() {}
 
@@ -90,6 +93,7 @@ public final class ToastManager: ObservableObject, @unchecked Sendable {
         runOnMain { [weak self] in
             guard let self else { return }
             self.pendingSwitchWorkItem?.cancel()
+            self.autoDismissWorkItem?.cancel()
             withAnimation(Self.toastAnimation) {
                 self.currentToast = nil
             }
@@ -98,6 +102,7 @@ public final class ToastManager: ObservableObject, @unchecked Sendable {
 
     private func performShow(_ newToast: ToastData) {
         pendingSwitchWorkItem?.cancel()
+        autoDismissWorkItem?.cancel()
 
         if currentToast != nil {
             // 已有 toast：先让旧的立刻往上收走，再让新的从上面掉下来
@@ -109,6 +114,7 @@ public final class ToastManager: ObservableObject, @unchecked Sendable {
                 withAnimation(Self.toastAnimation) {
                     self.currentToast = newToast
                 }
+                self.scheduleAutoDismiss(for: newToast)
             }
             pendingSwitchWorkItem = workItem
             DispatchQueue.main.asyncAfter(deadline: .now() + switchDelay, execute: workItem)
@@ -116,7 +122,20 @@ public final class ToastManager: ObservableObject, @unchecked Sendable {
             withAnimation(Self.toastAnimation) {
                 currentToast = newToast
             }
+            scheduleAutoDismiss(for: newToast)
         }
+    }
+
+    private func scheduleAutoDismiss(for toast: ToastData) {
+        autoDismissWorkItem?.cancel()
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self, self.currentToast?.id == toast.id else { return }
+            withAnimation(Self.toastAnimation) {
+                self.currentToast = nil
+            }
+        }
+        autoDismissWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + toast.duration, execute: workItem)
     }
 
     /// 保证闭包在主线程执行：已在主线程则同步执行，否则派发到主队列。
@@ -193,7 +212,6 @@ public struct ToastView: View {
 
 struct ToastModifier: ViewModifier {
     @ObservedObject var manager: ToastManager
-    @State private var autoDismissWorkItem: DispatchWorkItem?
 
     func body(content: Content) -> some View {
         content
@@ -210,32 +228,11 @@ struct ToastModifier: ViewModifier {
                         )
                         // 让不同 toast 拥有独立视图身份，避免直接替换内容导致 transition 不触发
                         .id(toast.id)
-                        .onAppear {
-                            scheduleAutoDismiss(duration: toast.duration)
-                        }
-                        .onDisappear {
-                            // 视图消失（自动/手动/被新 toast 顶替）时清掉遗留定时器
-                            autoDismissWorkItem?.cancel()
-                        }
                         .onTapGesture {
-                            dismissToast()
+                            manager.dismiss()
                         }
                 }
             }
-    }
-
-    private func scheduleAutoDismiss(duration: Double) {
-        autoDismissWorkItem?.cancel()
-        let task = DispatchWorkItem {
-            dismissToast()
-        }
-        autoDismissWorkItem = task
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: task)
-    }
-
-    private func dismissToast() {
-        autoDismissWorkItem?.cancel()
-        manager.dismiss()
     }
 }
 
